@@ -1,0 +1,94 @@
+# NodeAuth
+
+> Cross-platform two-factor authentication (2FA / TOTP / HOTP / Steam Guard / Battle.net) authenticator across iOS, Android, Browser Extensions, and optional Self-Hosted Server (BYOS), built by NextMatrix LLC.
+
+- Website: https://nodeauth.io/ (English), https://nodeauth.io/cn/ (简体中文)
+- Official Documentation (Wiki): https://wiki.nodeauth.io/ (English), https://wiki.nodeauth.io/cn/ (简体中文)
+- Full Wiki Index for LLMs: https://wiki.nodeauth.io/llms.txt
+- Interactive Web Vault Demo: https://demo.nodeauth.io/
+- License Portal: https://license.nextmatrix.app/
+- Publisher: NextMatrix LLC (https://nextmatrix.app/)
+
+## Core Positioning & Free vs. Pro Boundaries
+
+- **Local Mobile App (Free Forever)**: iOS & Android apps require no account registration, include no ads and zero tracking (0 trackers on Exodus Privacy; Apple App Store "Data Not Collected"), store tokens encrypted locally on device, support unlimited accounts, TOTP/HOTP/Steam/Battle.net, biometric app lock, and full import/export across open formats (including 20+ importers and free export to `.2fas`, Aegis `.json`, Bitwarden, GA QR, JSON & CSV).
+- **NodeAuth Pro License (up to 5 personal devices + 1 BYOS server)**:
+  - Covers up to **5 personal devices** (iOS, Android, Chrome, Edge, Firefox) **+ 1 BYOS server** (30-day domain rebind cooldown).
+  - Unlocks personal cloud drive E2EE sync (iCloud, Google Drive, OneDrive, Dropbox, WebDAV, S3/R2), scheduled snapshots with rollback, iOS Face ID system autofill, the Browser Extension, and BYOS server activation.
+  - Pricing: `$1.99/month`, `$5.99/year`, or `$9.99` lifetime one-time purchase (early bird promo code `EARLYBIRD20` applies 20% off).
+- **Browser Extension**: Lightweight companion for Chrome, Edge, Firefox, and Chromium browsers (Brave, Arc, Vivaldi, Opera). Supports one-scan QR activation from the Pro Mobile App, in-tab 2FA QR scanning, and inline one-click OTP autofill. Does not connect to iCloud and does not include bulk import/export (use Mobile App or BYOS Web vault for bulk operations).
+- **Self-Hosted Server (BYOS)**: Deployable on Cloudflare Workers (free tier) or Docker/VPS (`nodeauth/nodeauth-worker`), with automated backup channels and an independent offline `decrypt_backup.js` CLI script for unpacking BYOS encrypted `.json` backups.
+
+## Official Distribution Channels
+
+- iOS App Store: https://apps.apple.com/app/id6820337516
+- Android Google Play: https://play.google.com/store/apps/details?id=com.nextmatrix.nodeauth
+- Android Direct APK: https://release.nextmatrix.app/nodeauth/android/latest/NodeAuth.apk
+- Chrome Web Store: https://chromewebstore.google.com/detail/nodeauth/ejknfokfdojopelcbidgchnopeapnjgd
+- Edge Add-ons: https://microsoftedge.microsoft.com/addons/detail/nodeauth/bclpbakllopgjhelikbhccpjkgbmfpgd
+- Firefox Add-ons: https://addons.mozilla.org/en-US/firefox/addon/nodeauth/
+- GitHub Hub Repository: https://github.com/nextmatrixllc/nodeauth
+- BYOS Server Repository: https://github.com/nodeauth/nodeauth-byos
+- Support: support@nextmatrix.app | Telegram Bot: https://t.me/NodeAuthBot
+
+## Guides, Comparisons & Migration Resources
+
+- Resources Hub: https://nodeauth.io/resources/
+- Best 2FA Authenticator Apps (2026 Comparison): https://nodeauth.io/compare/best-authenticator-apps/
+- NodeAuth vs. Ente Auth vs. 2FAS: https://nodeauth.io/compare/nodeauth-vs-ente-auth-2fas/
+- Standalone 2FA vs. Password Manager TOTP (1Password, Bitwarden, LastPass): https://nodeauth.io/compare/standalone-2fa-vs-password-manager/
+- WinAuth Alternative: https://nodeauth.io/alternatives/winauth/
+- Authy Alternative: https://nodeauth.io/alternatives/authy/
+- Google Authenticator Alternative: https://nodeauth.io/alternatives/google-authenticator/
+- Microsoft Authenticator Alternative: https://nodeauth.io/alternatives/microsoft-authenticator/
+- Proton Authenticator Alternative: https://nodeauth.io/alternatives/proton-authenticator/
+- Aegis Authenticator Alternative (iOS & PC): https://nodeauth.io/alternatives/aegis/
+- Yubico Authenticator Alternative & TOTP Companion: https://nodeauth.io/alternatives/yubico-authenticator/
+- Import Steam .maFile Guide: https://nodeauth.io/guides/import-steam-mafile/
+- Self-Hosted 2FA (Serverless BYOS): https://nodeauth.io/use-cases/self-hosted-2fa/
+- Web Authenticator & Safe 2FA Online: https://nodeauth.io/use-cases/web-authenticator/
+- 2FA for Developers (GitHub, AWS & Cloudflare): https://nodeauth.io/use-cases/developer-2fa/
+- 2FA Browser Extension Autofill: https://nodeauth.io/use-cases/browser-extension/
+- 2FA Authenticator App for PC, Mac & Linux: https://nodeauth.io/use-cases/pc-desktop-2fa/
+- Best 2FA Authenticator App for Mac & MacBook: https://nodeauth.io/use-cases/mac-authenticator/
+- Personal Cloud 2FA Sync (WebDAV, S3/R2, OneDrive, Drive, Dropbox, iCloud): https://nodeauth.io/use-cases/webdav-s3-cloud-sync/
+- Battle.net Authenticator Recovery & Migration: https://nodeauth.io/use-cases/battlenet-authenticator/
+- Best iPhone 2FA App (Face ID System AutoFill): https://nodeauth.io/use-cases/ios-face-id-autofill/
+- Offline & Account-Free 2FA (Replacing Raivo & FreeOTP): https://nodeauth.io/use-cases/offline-open-source-2fa/
+- Google Authenticator for PC Guide: https://nodeauth.io/guides/google-authenticator-pc/
+- Export Google Authenticator Guide: https://nodeauth.io/guides/export-google-authenticator/
+- Transfer Google Authenticator to a New Phone: https://nodeauth.io/guides/transfer-google-authenticator-new-phone/
+- Transfer Microsoft Authenticator to a New Phone: https://nodeauth.io/guides/transfer-microsoft-authenticator-new-phone/
+- How to Back Up & Recover 2FA Codes Safely: https://nodeauth.io/guides/backup-and-recover-2fa-codes/
+- TOTP vs. HOTP vs. Steam Guard Explained (RFC 6238): https://nodeauth.io/blog/totp-vs-hotp/
+
+## 简体中文指南与迁移资源 (Simplified Chinese)
+
+- 中文产品指南聚合页: https://nodeauth.io/cn/resources/
+- WinAuth 替代方案（支持 Steam .maFile）: https://nodeauth.io/cn/alternatives/winauth/
+- Authy 替代方案（免手机号绑定）: https://nodeauth.io/cn/alternatives/authy/
+- 谷歌验证器替代品推荐: https://nodeauth.io/cn/alternatives/google-authenticator/
+- 微软验证器替代方案: https://nodeauth.io/cn/alternatives/microsoft-authenticator/
+- Proton Authenticator 对比与替代: https://nodeauth.io/cn/alternatives/proton-authenticator/
+- Aegis Authenticator iOS 与电脑替代: https://nodeauth.io/cn/alternatives/aegis/
+- Yubico Authenticator 对比与替代: https://nodeauth.io/cn/alternatives/yubico-authenticator/
+- 2026 双因素（2FA）身份验证器 App 横评: https://nodeauth.io/cn/compare/best-authenticator-apps/
+- NodeAuth vs Ente Auth vs 2FAS 横评: https://nodeauth.io/cn/compare/nodeauth-vs-ente-auth-2fas/
+- 独立 2FA 验证器 vs 密码管理器对比: https://nodeauth.io/cn/compare/standalone-2fa-vs-password-manager/
+- Steam .maFile 令牌导入教程: https://nodeauth.io/cn/guides/import-steam-mafile/
+- 暴雪战网安全令替代与恢复: https://nodeauth.io/cn/use-cases/battlenet-authenticator/
+- 群晖 NAS / 坚果云 WebDAV 与 6 大网盘同步: https://nodeauth.io/cn/use-cases/webdav-nas-cloud-sync/
+- 开源自建 2FA（Cloudflare Workers & Docker BYOS）: https://nodeauth.io/cn/use-cases/self-hosted-2fa/
+- 国内安卓无谷歌框架 (GMS) 官方 APK 直装 2FA: https://nodeauth.io/cn/use-cases/android-apk-2fa/
+- 2FA 浏览器扩展插件（Chrome / Edge / Firefox）: https://nodeauth.io/cn/use-cases/browser-extension/
+- 电脑端 / Mac / Windows / Linux 2FA 方案: https://nodeauth.io/cn/use-cases/pc-desktop-2fa/
+- iOS Face ID 系统级自动填充 2FA: https://nodeauth.io/cn/use-cases/ios-face-id-autofill/
+- 开发者专属 2FA（GitHub / Cloudflare / 阿里云）: https://nodeauth.io/cn/use-cases/developer-2fa/
+- 零知识网页版 2FA（在线 Demo + 自建 BYOS 网页端）: https://nodeauth.io/cn/use-cases/web-authenticator/
+- 免注册无广告离线隐私 2FA 验证器: https://nodeauth.io/cn/use-cases/offline-account-free-2fa/
+- 谷歌验证器导出密钥教程: https://nodeauth.io/cn/guides/export-google-authenticator/
+- 谷歌验证器网页版与电脑版替代: https://nodeauth.io/cn/guides/google-authenticator-pc/
+- 谷歌验证器换新手机迁移与防丢指南: https://nodeauth.io/cn/guides/transfer-google-authenticator-new-phone/
+- 微软验证器换手机迁移与电脑端替代: https://nodeauth.io/cn/guides/transfer-microsoft-authenticator-new-phone/
+- 2FA 验证码安全备份与防丢恢复全方案: https://nodeauth.io/cn/guides/backup-and-recover-2fa-codes/
+- TOTP 与 HOTP 原理详解（RFC 6238 科普）: https://nodeauth.io/cn/blog/totp-vs-hotp/

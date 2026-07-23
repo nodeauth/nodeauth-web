@@ -1,0 +1,112 @@
+---
+interface Row {
+  feature: string;
+  values: string[];
+}
+
+interface Props {
+  title?: string;
+  columns: string[];
+  rows: Row[];
+  lang?: 'en' | 'cn';
+}
+
+const { title, columns, rows, lang = 'en' } = Astro.props;
+const isCn = lang === 'cn';
+const resolvedTitle = title ?? (isCn ? '核心功能对比' : 'Side-by-Side Architecture Comparison');
+---
+
+<section class="cmp-section" aria-label={resolvedTitle}>
+  <h2 class="cmp-heading">{resolvedTitle}</h2>
+  <div class="cmp-scroll">
+    <table class="cmp-table">
+      <thead>
+        <tr>
+          <th>{isCn ? '功能维度' : 'Feature'}</th>
+          {columns.map((col, idx) => (
+            <th class={idx === 0 ? 'col-highlight' : ''}>{col}</th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <tr>
+            <td class="feature-cell">{row.feature}</td>
+            {row.values.map((val, idx) => (
+              <td class={idx === 0 ? 'col-highlight' : ''}>{val}</td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<style>
+  .cmp-section {
+    margin: 2.5rem 0;
+  }
+
+  .cmp-heading {
+    margin: 0 0 1rem;
+    font-size: 1.45rem;
+    color: var(--text-primary);
+  }
+
+  .cmp-scroll {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--card-bg);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .cmp-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 580px;
+    font-size: 0.92rem;
+    text-align: left;
+  }
+
+  .cmp-table th,
+  .cmp-table td {
+    padding: 0.9rem 1rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    line-height: 1.5;
+  }
+
+  .cmp-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .cmp-table thead th {
+    font-weight: 700;
+    color: var(--text-primary);
+    background: rgba(0, 0, 0, 0.02);
+  }
+
+  :global([data-theme='dark']) .cmp-table thead th {
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  .feature-cell {
+    font-weight: 600;
+    color: var(--text-primary);
+    width: 24%;
+  }
+
+  .col-highlight {
+    background: rgba(52, 81, 178, 0.06);
+    color: var(--text-primary);
+  }
+
+  :global([data-theme='dark']) .col-highlight {
+    background: rgba(59, 130, 246, 0.12);
+  }
+
+  thead .col-highlight {
+    color: var(--accent) !important;
+  }
+</style>
