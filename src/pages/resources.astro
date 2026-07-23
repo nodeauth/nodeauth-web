@@ -1,0 +1,313 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ConversionCTA from '../components/seo/ConversionCTA.astro';
+import {
+  SECTION_LABELS,
+  getEntryPath,
+  getPublishedSeoEntries,
+  type SeoSection,
+} from '../lib/seo';
+import { SITE_LINKS } from '../lib/links';
+
+const entries = await getPublishedSeoEntries();
+const sectionOrder: SeoSection[] = ['alternatives', 'compare', 'use-cases', 'guides', 'blog'];
+const grouped = sectionOrder
+  .map((section) => ({
+    section,
+    meta: SECTION_LABELS[section],
+    items: entries.filter((entry) => entry.data.section === section),
+  }))
+  .filter((group) => group.items.length > 0);
+
+const siteUrl = (Astro.site ? Astro.site.toString() : 'https://nodeauth.io').replace(/\/$/, '');
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'NodeAuth 2FA Guides, Comparisons & Self-Hosting Resources',
+    description:
+      'Compare NodeAuth against Authy, WinAuth, 2FAS, Ente Auth, and Google Authenticator. Learn migration, browser autofill, personal cloud sync, and Cloudflare Workers BYOS.',
+    url: `${siteUrl}/resources/`,
+    inLanguage: 'en',
+  },
+];
+---
+
+<Layout
+  title="NodeAuth Resources: 2FA Comparisons, Migration Guides & Self-Hosting"
+  description="Explore NodeAuth authenticator comparisons, 2FA migration guides, browser extension OTP autofill, personal cloud sync, and Cloudflare Workers BYOS self-hosting."
+  alternateCn="/cn/resources/"
+  enPath="/resources/"
+  cnPath="/cn/resources/"
+  jsonLd={jsonLd}
+>
+  <div class="hub-container">
+    <header class="hub-header">
+      <span class="hub-eyebrow">NODEAUTH RESOURCES &amp; GUIDES</span>
+      <h1>2FA Authenticator Guides, Migrations &amp; Comparisons</h1>
+      <p class="hub-lead">
+        Switch cleanly from Google Authenticator, Authy, WinAuth, or Aegis without losing a single token.
+        Always free offline on iOS &amp; Android—no sign-up, no ads, zero tracking.
+      </p>
+      <div class="hub-actions">
+        <a href={SITE_LINKS.iosAppStore} target="_blank" rel="noopener noreferrer" class="hub-btn-primary">Download Free (iOS)</a>
+        <a href={SITE_LINKS.androidPlay} target="_blank" rel="noopener noreferrer" class="hub-btn-secondary">Android Play</a>
+        <a href={SITE_LINKS.demo} target="_blank" rel="noopener noreferrer" class="hub-btn-secondary">Try Live Web Demo</a>
+      </div>
+    </header>
+
+    <div class="filter-bar" role="toolbar" aria-label="Filter resources by category">
+      <button type="button" class="filter-pill is-active" data-filter="all" aria-pressed="true">
+        All ({entries.length})
+      </button>
+      {grouped.map((group) => (
+        <button
+          type="button"
+          class="filter-pill"
+          data-filter={group.section}
+          aria-pressed="false"
+        >
+          {group.meta.label} ({group.items.length})
+        </button>
+      ))}
+    </div>
+
+    {grouped.map((group) => (
+      <section class="hub-group" data-section={group.section} aria-label={group.meta.label}>
+        <div class="group-heading">
+          <h2>{group.meta.label}</h2>
+          <p>{group.meta.description}</p>
+        </div>
+        <div class="card-grid">
+          {group.items.map((entry) => (
+            <a href={getEntryPath(entry)} class="hub-card">
+              <div class="card-top">
+                <span class="card-section">{group.meta.label}</span>
+                <span class="card-keyword">{entry.data.primaryKeyword}</span>
+              </div>
+              <h3>{entry.data.title}</h3>
+              <p>{entry.data.description}</p>
+              <span class="card-cta">Read guide →</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    ))}
+
+    <ConversionCTA variant="lifetime-pro" />
+  </div>
+
+  <script>
+    const pills = document.querySelectorAll('.filter-pill');
+    const groups = document.querySelectorAll('.hub-group');
+    pills.forEach((pill) => {
+      pill.addEventListener('click', () => {
+        const target = pill.getAttribute('data-filter');
+        pills.forEach((p) => {
+          const active = p === pill;
+          p.classList.toggle('is-active', active);
+          p.setAttribute('aria-pressed', String(active));
+        });
+        groups.forEach((group) => {
+          const sec = group.getAttribute('data-section');
+          (group as HTMLElement).style.display = target === 'all' || target === sec ? '' : 'none';
+        });
+      });
+    });
+  </script>
+</Layout>
+
+<style>
+  .hub-container {
+    max-width: 1440px;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0 auto;
+    padding: 7rem clamp(1rem, 5vw, 2rem) 4rem;
+  }
+
+  .hub-header {
+    width: 100%;
+    margin-bottom: 3rem;
+  }
+
+  .hub-eyebrow {
+    display: inline-block;
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    margin-bottom: 0.7rem;
+  }
+
+  .hub-header h1 {
+    margin: 0 0 1rem;
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    line-height: 1.18;
+    letter-spacing: -0.025em;
+    color: var(--text-primary);
+  }
+
+  .hub-lead {
+    margin: 0 0 1.4rem;
+    max-width: 900px;
+    font-size: 1.1rem;
+    line-height: 1.65;
+    color: var(--text-secondary);
+  }
+
+  .hub-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .hub-btn-primary,
+  .hub-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.65rem 1.15rem;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: transform 0.15s ease, opacity 0.15s ease, border-color 0.15s ease;
+  }
+
+  .hub-btn-primary {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .hub-btn-secondary {
+    border: 1px solid var(--border);
+    background: var(--card-bg);
+    color: var(--text-primary);
+  }
+
+  .hub-btn-primary:hover,
+  .hub-btn-secondary:hover {
+    transform: translateY(-1px);
+    border-color: var(--accent);
+    opacity: 0.94;
+  }
+
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-bottom: 2.5rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .filter-pill {
+    cursor: pointer;
+    padding: 0.48rem 0.95rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--card-bg);
+    color: var(--text-secondary);
+    font-size: 0.86rem;
+    font-weight: 600;
+    transition: all 0.15s ease;
+  }
+
+  .filter-pill:hover {
+    border-color: var(--accent);
+    color: var(--text-primary);
+  }
+
+  .filter-pill.is-active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .hub-group {
+    margin-bottom: 3rem;
+  }
+
+  .group-heading {
+    margin-bottom: 1.2rem;
+  }
+
+  .group-heading h2 {
+    margin: 0 0 0.35rem;
+    font-size: 1.45rem;
+    color: var(--text-primary);
+  }
+
+  .group-heading p {
+    margin: 0;
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+  }
+
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1.25rem;
+  }
+
+  .hub-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    padding: 1.4rem;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    background: var(--card-bg);
+    text-decoration: none;
+    box-shadow: var(--shadow-sm);
+    transition: border-color 0.15s ease, transform 0.15s ease;
+  }
+
+  .hub-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+  }
+
+  .card-section {
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .card-keyword {
+    color: var(--text-secondary);
+    opacity: 0.8;
+  }
+
+  .hub-card h3 {
+    margin: 0;
+    font-size: 1.12rem;
+    line-height: 1.35;
+    color: var(--text-primary);
+  }
+
+  .hub-card p {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: var(--text-secondary);
+    flex-grow: 1;
+  }
+
+  .card-cta {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--accent);
+    margin-top: 0.25rem;
+  }
+</style>

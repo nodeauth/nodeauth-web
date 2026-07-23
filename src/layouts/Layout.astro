@@ -1,0 +1,214 @@
+---
+// src/layouts/Layout.astro
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { getLangFromUrl, useTranslations } from '../i18n/utils';
+import { SITE_LINKS, getWikiUrl } from '../lib/links';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  ogType?: 'website' | 'article';
+  alternateEn?: string | null;
+  alternateCn?: string | null;
+  enPath?: string;
+  cnPath?: string;
+  jsonLd?: Record<string, unknown>[];
+}
+
+const lang = getLangFromUrl(Astro.url);
+const htmlLang = lang === 'cn' ? 'zh-CN' : 'en';
+const t = useTranslations(lang);
+
+const {
+  title = t('site.title'),
+  description = t('site.desc'),
+  image = '/og-image.png',
+  ogType = 'website',
+  alternateEn,
+  alternateCn,
+  enPath,
+  cnPath,
+  jsonLd = [],
+} = Astro.props;
+
+const siteUrl = (Astro.site ? Astro.site.toString() : 'https://nodeauth.io').replace(/\/$/, '');
+const rawPath = Astro.url.pathname;
+const normalizedPath = rawPath.endsWith('/') ? rawPath : `${rawPath}/`;
+const canonicalUrl = `${siteUrl}${normalizedPath}`;
+const basePath = normalizedPath === '/cn/' ? '/' : normalizedPath.replace(/^\/cn\//, '/');
+const isHome = normalizedPath === '/' || normalizedPath === '/cn/';
+const toSiteUrl = (targetPath: string | null) =>
+  targetPath ? new URL(targetPath, `${siteUrl}/`).toString() : null;
+
+const enAlternateUrl = alternateEn !== undefined
+  ? toSiteUrl(alternateEn)
+  : (isHome ? `${siteUrl}${basePath}` : (lang === 'en' ? canonicalUrl : null));
+const cnAlternateUrl = alternateCn !== undefined
+  ? toSiteUrl(alternateCn)
+  : (isHome ? `${siteUrl}${basePath === '/' ? '/cn/' : `/cn${basePath}`}` : (lang === 'cn' ? canonicalUrl : null));
+const ogImageUrl = new URL(image, `${siteUrl}/`).toString();
+const resolvedEnPath = enPath ?? (isHome ? '/' : (alternateEn || '/'));
+const resolvedCnPath = cnPath ?? (isHome ? '/cn/' : (alternateCn || '/cn/'));
+
+const officialSameAs = [
+  SITE_LINKS.githubHub,
+  SITE_LINKS.githubWorker,
+  SITE_LINKS.iosAppStore,
+  SITE_LINKS.androidPlay,
+  SITE_LINKS.chromeExtension,
+  SITE_LINKS.edgeExtension,
+  SITE_LINKS.firefoxExtension,
+];
+
+const faqItems = isHome
+  ? [1, 2, 3, 4, 5, 6].map((idx) => ({
+      '@type': 'Question',
+      name: t(`faq.q${idx}` as any),
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: t(`faq.a${idx}` as any),
+      },
+    }))
+  : [];
+
+const structuredData = isHome
+  ? {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'WebSite',
+          '@id': `${siteUrl}${lang === 'cn' ? '/cn/#website' : '/#website'}`,
+          name: 'NodeAuth',
+          alternateName: ['NodeAuth 2FA', 'NodeAuth Authenticator'],
+          url: canonicalUrl,
+          inLanguage: htmlLang,
+          publisher: { '@id': 'https://nextmatrix.app/#organization' },
+        },
+        {
+          '@type': 'SoftwareApplication',
+          '@id': 'https://nodeauth.io/#software',
+          name: 'NodeAuth',
+          applicationCategory: 'SecurityApplication',
+          operatingSystem: 'iOS, Android, Chrome, Edge, Firefox, Web',
+          inLanguage: htmlLang,
+          description,
+          url: canonicalUrl,
+          downloadUrl: SITE_LINKS.iosAppStore,
+          image: ogImageUrl,
+          screenshot: ogImageUrl,
+          softwareHelp: {
+            '@type': 'WebSite',
+            url: getWikiUrl(lang),
+          },
+          sameAs: officialSameAs,
+          offers: [
+            {
+              '@type': 'Offer',
+              name: lang === 'cn' ? '免费本地版 (Mobile App)' : 'Free Local Mobile App',
+              price: '0',
+              priceCurrency: 'USD',
+              url: canonicalUrl,
+            },
+            {
+              '@type': 'Offer',
+              name: t('price.tier.monthly.name'),
+              price: '1.99',
+              priceCurrency: 'USD',
+              url: SITE_LINKS.licenseMonthly,
+            },
+            {
+              '@type': 'Offer',
+              name: t('price.tier.annual.name'),
+              price: '5.99',
+              priceCurrency: 'USD',
+              url: SITE_LINKS.licenseAnnual,
+            },
+            {
+              '@type': 'Offer',
+              name: t('price.tier.lifetime.name'),
+              price: '9.99',
+              priceCurrency: 'USD',
+              url: SITE_LINKS.licenseLifetime,
+            },
+          ],
+          publisher: {
+            '@type': 'Organization',
+            '@id': 'https://nextmatrix.app/#organization',
+            name: 'NextMatrix LLC',
+            url: 'https://nextmatrix.app/',
+          },
+        },
+        {
+          '@type': 'FAQPage',
+          '@id': `${canonicalUrl}#faq`,
+          inLanguage: htmlLang,
+          mainEntity: faqItems,
+        },
+      ],
+    }
+  : null;
+---
+
+<!doctype html>
+<html lang={htmlLang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="description" content={description} />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+
+    <title>{title}</title>
+
+    {/* SEO: Canonical & Hreflang */}
+    <link rel="canonical" href={canonicalUrl} />
+    {enAlternateUrl && <link rel="alternate" hreflang="en" href={enAlternateUrl} />}
+    {cnAlternateUrl && <link rel="alternate" hreflang="zh-CN" href={cnAlternateUrl} />}
+    {enAlternateUrl && <link rel="alternate" hreflang="x-default" href={enAlternateUrl} />}
+
+    {/* Theme Initialization Script (Prevents FOUC) */}
+    <script is:inline>
+      (function() {
+        try {
+          var storedTheme = localStorage.getItem('theme');
+          var systemTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          var theme = storedTheme || systemTheme;
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script>
+
+    {/* Open Graph / Facebook */}
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content="NodeAuth" />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImageUrl} />
+
+    {/* Twitter */}
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:url" content={canonicalUrl} />
+    <meta property="twitter:title" content={title} />
+    <meta property="twitter:description" content={description} />
+    <meta property="twitter:image" content={ogImageUrl} />
+
+    {structuredData && (
+      <script type="application/ld+json" set:html={JSON.stringify(structuredData).replace(/</g, '\\u003c')} />
+    )}
+    {jsonLd.map((schema) => (
+      <script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} />
+    ))}
+  </head>
+  <body>
+    <Header enPath={resolvedEnPath} cnPath={resolvedCnPath} />
+    <main>
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

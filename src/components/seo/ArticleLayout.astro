@@ -1,0 +1,608 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import VerdictBox from './VerdictBox.astro';
+import ComparisonTable from './ComparisonTable.astro';
+import ConversionCTA from './ConversionCTA.astro';
+import {
+  getSectionLabels,
+  buildArticleJsonLd,
+  getEntryPath,
+  getRelatedEntries,
+  type SeoEntry,
+} from '../../lib/seo';
+import { SITE_LINKS } from '../../lib/links';
+
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  entry: SeoEntry;
+  headings?: Heading[];
+}
+
+const { entry, headings = [] } = Astro.props;
+const lang = entry.data.lang ?? 'en';
+const isCn = lang === 'cn';
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const siteUrl = (Astro.site ? Astro.site.toString() : 'https://nodeauth.io').replace(/\/$/, '');
+const sectionLabels = getSectionLabels(lang);
+const sectionInfo = sectionLabels[entry.data.section];
+const isGuidePage = entry.data.section === 'guides';
+const pageTitle = entry.data.seoTitle ?? `${entry.data.title} | NodeAuth`;
+const jsonLd = buildArticleJsonLd(entry, siteUrl);
+const related = await getRelatedEntries(entry);
+const formattedDate = (entry.data.updatedDate ?? entry.data.pubDate).toLocaleDateString(
+  isCn ? 'zh-CN' : 'en-US',
+  {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  },
+);
+const selfPath = getEntryPath(entry);
+const alternateEn = isCn ? (entry.data.enPath ?? null) : selfPath;
+const alternateCn = isCn ? selfPath : (entry.data.cnPath ?? null);
+const enPath = isCn ? (entry.data.enPath ?? '/') : selfPath;
+const cnPath = isCn ? selfPath : (entry.data.cnPath ?? '/cn/');
+---
+
+<Layout
+  title={pageTitle}
+  description={entry.data.description}
+  ogType="article"
+  alternateEn={alternateEn}
+  alternateCn={alternateCn}
+  enPath={enPath}
+  cnPath={cnPath}
+  jsonLd={jsonLd}
+>
+  <article class="seo-article">
+    <nav class="breadcrumbs" aria-label={isCn ? '面包屑导航' : 'Breadcrumb'}>
+      <a href={isCn ? '/cn/' : '/'}>{isCn ? '首页' : 'Home'}</a>
+      <span aria-hidden="true">/</span>
+      <a href={isCn ? '/cn/resources/' : '/resources/'}>{isCn ? '产品指南' : 'Resources'}</a>
+      <span aria-hidden="true">/</span>
+      <span>{sectionInfo.label}</span>
+    </nav>
+
+    <header class="article-header">
+      <div class="article-meta">
+        <span class="section-pill">{sectionInfo.label}</span>
+        <span class="updated-date">{isCn ? `更新于 ${formattedDate}` : `Updated ${formattedDate}`}</span>
+      </div>
+      <h1>{entry.data.title}</h1>
+      <p class="article-lead">{entry.data.description}</p>
+    </header>
+
+    <VerdictBox
+      headline={entry.data.verdict.headline}
+      summary={entry.data.verdict.summary}
+      bestFor={entry.data.verdict.bestFor}
+      highlights={entry.data.verdict.highlights}
+      ctaVariant={entry.data.ctaVariant}
+      lang={lang}
+    />
+
+    {!isGuidePage && entry.data.comparison && (
+      <ComparisonTable
+        title={entry.data.comparison.title}
+        columns={entry.data.comparison.columns}
+        rows={entry.data.comparison.rows}
+        lang={lang}
+      />
+    )}
+
+    <div class="article-body-grid">
+      <div class="article-main-col">
+        <div class="article-prose">
+          <slot />
+        </div>
+
+        {isGuidePage && entry.data.comparison && (
+          <ComparisonTable
+            title={entry.data.comparison.title}
+            columns={entry.data.comparison.columns}
+            rows={entry.data.comparison.rows}
+            lang={lang}
+          />
+        )}
+
+        {entry.data.faqs.length > 0 && (
+          <section class="faq-section" aria-label={isCn ? '常见问题' : 'Frequently Asked Questions'}>
+            <h2>{isCn ? '常见问题解答' : 'Frequently Asked Questions'}</h2>
+            <div class="faq-list">
+              {entry.data.faqs.map((item) => (
+                <details class="faq-item">
+                  <summary>{item.q}</summary>
+                  <p>{item.a}</p>
+                </details>
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
+
+      <aside class="article-rail" aria-label={isCn ? '文章目录与下载' : 'Article Outline'}>
+        {tocHeadings.length > 0 && (
+          <div class="rail-card">
+            <span class="rail-title">{isCn ? '本页目录' : 'On this page'}</span>
+            <ul class="toc-list">
+              {tocHeadings.map((h) => (
+                <li class={h.depth === 3 ? 'toc-sub' : ''}>
+                  <a href={`#${h.slug}`}>{h.text}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        <div class="rail-card rail-cta">
+          <span class="rail-title">{isCn ? '免费获取 NodeAuth' : 'Get NodeAuth Free'}</span>
+          <p class="rail-copy">
+            {isCn
+              ? 'iOS / Android 永久免费离线可用，免注册、无广告、0 追踪；按需连接 6 大个人网盘或 BYOS。'
+              : 'Offline-ready 2FA for iOS & Android—sync via your own cloud or BYOS when needed.'}
+          </p>
+          <div class="rail-actions">
+            <a
+              href={SITE_LINKS.iosAppStore}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="rail-btn"
+            >
+              {isCn ? 'App Store 免费下载' : 'Download Free (iOS)'}
+            </a>
+            <div class="rail-sub-btns">
+              <a
+                href={isCn ? SITE_LINKS.androidApk : SITE_LINKS.androidPlay}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="rail-btn-sec"
+              >
+                {isCn ? 'Android APK' : 'Android Play'}
+              </a>
+              <a
+                href={SITE_LINKS.demo}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="rail-btn-sec"
+              >
+                {isCn ? '在线 Demo' : 'Live Demo'}
+              </a>
+            </div>
+          </div>
+          <div class="rail-pro-note">
+            {isCn ? '需要云盘跨端同步、定时备份、浏览器插件自动填充或 BYOS？' : 'Need cloud sync, scheduled backups, browser extension autofill, or BYOS?'}{' '}
+            <a href={SITE_LINKS.licenseLifetime} target="_blank" rel="noopener noreferrer">
+              {isCn ? 'Pro 终身买断 $9.99' : 'Optional Pro $9.99 · Lifetime'}
+            </a>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <ConversionCTA
+      variant={entry.data.ctaVariant}
+      title={entry.data.ctaTitle}
+      desc={entry.data.ctaDesc}
+      lang={lang}
+    />
+
+    {related.length > 0 && (
+      <section class="related-section" aria-label={isCn ? '延伸阅读' : 'Related Guides'}>
+        <h2>{isCn ? '继续了解 NodeAuth' : 'Continue Exploring NodeAuth'}</h2>
+        <div class="related-grid">
+          {related.map((rel) => (
+            <a href={getEntryPath(rel)} class="related-card">
+              <span class="related-tag">{sectionLabels[rel.data.section].label}</span>
+              <h3>{rel.data.title}</h3>
+              <p>{rel.data.description}</p>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+  </article>
+</Layout>
+
+<style>
+  .seo-article {
+    max-width: 1440px;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0 auto;
+    padding: 7rem clamp(1rem, 5vw, 2rem) 4rem;
+  }
+
+  .article-body-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 290px;
+    gap: clamp(2rem, 4vw, 3.75rem);
+    align-items: start;
+    margin-top: 2rem;
+  }
+
+  .article-main-col {
+    min-width: 0;
+  }
+
+  .article-rail {
+    position: sticky;
+    top: 5.5rem;
+    display: grid;
+    gap: 1.15rem;
+  }
+
+  .rail-card {
+    padding: 1.25rem;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: var(--card-bg);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .rail-title {
+    display: block;
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.75rem;
+  }
+
+  .toc-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.5rem;
+    font-size: 0.88rem;
+    line-height: 1.4;
+  }
+
+  .toc-list li.toc-sub {
+    padding-left: 0.75rem;
+    font-size: 0.84rem;
+  }
+
+  .toc-list a {
+    color: var(--text-secondary);
+    text-decoration: none;
+  }
+
+  .toc-list a:hover {
+    color: var(--accent);
+  }
+
+  .rail-copy {
+    margin: 0 0 0.9rem;
+    font-size: 0.88rem;
+    line-height: 1.55;
+    color: var(--text-secondary);
+  }
+
+  .rail-actions {
+    display: grid;
+    gap: 0.5rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .rail-btn {
+    display: inline-flex;
+    width: 100%;
+    justify-content: center;
+    padding: 0.62rem 1rem;
+    border-radius: 10px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .rail-sub-btns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .rail-btn-sec {
+    display: inline-flex;
+    justify-content: center;
+    padding: 0.5rem 0.6rem;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--bg-color);
+    color: var(--text-primary);
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .rail-btn:hover,
+  .rail-btn-sec:hover {
+    opacity: 0.92;
+  }
+
+  .rail-pro-note {
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.79rem;
+    line-height: 1.5;
+    color: var(--text-secondary);
+  }
+
+  .rail-pro-note a {
+    color: var(--accent);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  @media (max-width: 1024px) {
+    .article-body-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .article-rail {
+      position: static;
+    }
+
+    .rail-cta {
+      display: none;
+    }
+  }
+
+  .breadcrumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    margin-bottom: 1.5rem;
+  }
+
+  .breadcrumbs a {
+    color: var(--text-secondary);
+    text-decoration: none;
+  }
+
+  .breadcrumbs a:hover {
+    color: var(--accent);
+  }
+
+  .article-header {
+    margin-bottom: 1.5rem;
+  }
+
+  .article-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .section-pill {
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    color: var(--accent);
+    background: rgba(52, 81, 178, 0.08);
+  }
+
+  .updated-date {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+  }
+
+  .article-header h1 {
+    margin: 0 0 0.85rem;
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    line-height: 1.18;
+    letter-spacing: -0.025em;
+    color: var(--text-primary);
+  }
+
+  .article-lead {
+    margin: 0;
+    font-size: 1.12rem;
+    line-height: 1.65;
+    color: var(--text-secondary);
+  }
+
+  .article-prose {
+    font-size: 1.02rem;
+    line-height: 1.78;
+    color: var(--text-primary);
+  }
+
+  .article-prose :global(h2) {
+    margin: 2.5rem 0 0.9rem;
+    font-size: 1.5rem;
+    line-height: 1.28;
+    letter-spacing: -0.015em;
+    color: var(--text-primary);
+    scroll-margin-top: 5.5rem;
+  }
+
+  .article-prose :global(h3) {
+    margin: 1.75rem 0 0.65rem;
+    font-size: 1.18rem;
+    color: var(--text-primary);
+    scroll-margin-top: 5.5rem;
+  }
+
+  .article-prose :global(p) {
+    margin: 0 0 1.15rem;
+    color: var(--text-primary);
+  }
+
+  .article-prose :global(ul),
+  .article-prose :global(ol) {
+    margin: 0 0 1.25rem;
+    padding-left: 1.4rem;
+  }
+
+  .article-prose :global(li) {
+    margin-bottom: 0.5rem;
+  }
+
+  .article-prose :global(a) {
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+
+  .article-prose :global(a:hover) {
+    text-decoration-color: var(--accent);
+  }
+
+  .article-prose :global(blockquote) {
+    margin: 1.5rem 0;
+    padding: 0.95rem 1.25rem;
+    border-left: 3px solid var(--accent);
+    background: rgba(52, 81, 178, 0.05);
+    border-radius: 0 10px 10px 0;
+    color: var(--text-secondary);
+  }
+
+  .article-prose :global(pre) {
+    margin: 1.5rem 0;
+    padding: 1rem 1.15rem;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    overflow-x: auto;
+    font-size: 0.88rem;
+    line-height: 1.6;
+  }
+
+  .article-prose :global(code) {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.9em;
+  }
+
+  .article-prose :global(:not(pre) > code) {
+    padding: 0.15rem 0.4rem;
+    border-radius: 6px;
+    background: rgba(52, 81, 178, 0.09);
+  }
+
+  .article-prose :global(table) {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+    margin: 1.75rem 0;
+    font-size: 0.92rem;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+
+  .article-prose :global(th),
+  .article-prose :global(td) {
+    padding: 0.75rem 0.95rem;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+  }
+
+  .faq-section {
+    margin: 3rem 0 1rem;
+  }
+
+  .faq-section h2 {
+    margin: 0 0 1rem;
+    font-size: 1.5rem;
+  }
+
+  .faq-list {
+    display: grid;
+    gap: 0.8rem;
+  }
+
+  .faq-item {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--card-bg);
+    padding: 1rem 1.2rem;
+  }
+
+  .faq-item summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--text-primary);
+    list-style: none;
+  }
+
+  .faq-item p {
+    margin: 0.75rem 0 0;
+    color: var(--text-secondary);
+    line-height: 1.65;
+    font-size: 0.95rem;
+  }
+
+  .related-section {
+    margin-top: 3rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .related-section h2 {
+    margin: 0 0 1.2rem;
+    font-size: 1.35rem;
+  }
+
+  .related-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 1rem;
+  }
+
+  .related-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    padding: 1.15rem;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: var(--card-bg);
+    text-decoration: none;
+    transition: border-color 0.15s ease, transform 0.15s ease;
+  }
+
+  .related-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+
+  .related-tag {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .related-card h3 {
+    margin: 0;
+    font-size: 1.02rem;
+    line-height: 1.35;
+    color: var(--text-primary);
+  }
+
+  .related-card p {
+    margin: 0;
+    font-size: 0.86rem;
+    line-height: 1.5;
+    color: var(--text-secondary);
+  }
+</style>
