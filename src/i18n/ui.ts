@@ -19,7 +19,7 @@ export const ui = {
     'hero.extension': '浏览器插件',
     'hero.byos': '自建服务端 (BYOS)',
     'hero.buy': '价格',
-    'hero.demo': '体验在线 Demo',
+    'hero.demo': 'BYOS 在线演示',
     'hero.cta_download': '免费下载 App',
     'hero.cta_pricing': '免费版与 Pro 对比',
 
@@ -60,7 +60,7 @@ export const ui = {
     'wiki.subtitle': 'NodeAuth Wiki',
     'wiki.title': '完整图文文档与工具，<br/>从迁移到自建一步到位。',
     'wiki.desc': '无论你是从 Google 验证器 / WinAuth / Authy 迁移，还是想 3 分钟在 Cloudflare Workers 部署私有节点，官方 Wiki 与本地密钥工具站均提供零门槛图文指引。',
-    'wiki.btn': '阅读 NodeAuth 官方文档',
+    'wiki.btn': '阅读 NodeAuth Wiki',
     'wiki.tools_btn': 'BYOS 部署辅助工具',
 
     'price.subtitle': 'NODEAUTH PRO · 透明买断制',
@@ -149,7 +149,7 @@ export const ui = {
     'hero.extension': 'Browser Extension',
     'hero.byos': 'Self-Host (BYOS)',
     'hero.buy': 'Pricing',
-    'hero.demo': 'Try Live Demo',
+    'hero.demo': 'BYOS Demo',
     'hero.cta_download': 'Download Free App',
     'hero.cta_pricing': 'Free vs. Pro',
 
@@ -190,7 +190,7 @@ export const ui = {
     'wiki.subtitle': 'NodeAuth Wiki',
     'wiki.title': 'Step-by-Step Docs for<br/>Every Platform & BYOS.',
     'wiki.desc': 'From choosing a mobile sync mode and pairing browser extensions to deploying your own Cloudflare Worker or Docker instance in minutes, the official NodeAuth Wiki walks you through every setup step.',
-    'wiki.btn': 'Read NodeAuth Official Docs',
+    'wiki.btn': 'Read NodeAuth Wiki',
     'wiki.tools_btn': 'BYOS Helper Tools',
 
     'price.subtitle': 'NodeAuth Pro License',
