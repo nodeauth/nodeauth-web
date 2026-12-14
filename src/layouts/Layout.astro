@@ -4,7 +4,7 @@ import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { getLangFromUrl, useTranslations } from '../i18n/utils';
-import { SITE_LINKS, getWikiUrl } from '../lib/links';
+import { buildBaseEntityNodes, buildHomeJsonLd, serializeJsonLd } from '../lib/jsonld';
 
 interface Props {
   title?: string;
@@ -53,103 +53,20 @@ const ogImageUrl = new URL(image, `${siteUrl}/`).toString();
 const resolvedEnPath = enPath ?? (isHome ? '/' : (alternateEn || '/'));
 const resolvedCnPath = cnPath ?? (isHome ? '/cn/' : (alternateCn || '/cn/'));
 
-const officialSameAs = [
-  SITE_LINKS.githubHub,
-  SITE_LINKS.githubWorker,
-  SITE_LINKS.iosAppStore,
-  SITE_LINKS.androidPlay,
-  SITE_LINKS.chromeExtension,
-  SITE_LINKS.edgeExtension,
-  SITE_LINKS.firefoxExtension,
-];
-
-const faqItems = isHome
-  ? [1, 2, 3, 4, 5, 6].map((idx) => ({
-      '@type': 'Question',
-      name: t(`faq.q${idx}` as any),
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: t(`faq.a${idx}` as any),
-      },
-    }))
-  : [];
-
 const structuredData = isHome
-  ? {
+  ? buildHomeJsonLd({
+      siteUrl,
+      canonicalUrl,
+      lang,
+      title,
+      description,
+      ogImageUrl,
+      t,
+    })
+  : {
       '@context': 'https://schema.org',
-      '@graph': [
-        {
-          '@type': 'WebSite',
-          '@id': `${siteUrl}${lang === 'cn' ? '/cn/#website' : '/#website'}`,
-          name: 'NodeAuth',
-          alternateName: ['NodeAuth 2FA', 'NodeAuth Authenticator'],
-          url: canonicalUrl,
-          inLanguage: htmlLang,
-          publisher: { '@id': 'https://nextmatrix.app/#organization' },
-        },
-        {
-          '@type': 'SoftwareApplication',
-          '@id': 'https://nodeauth.io/#software',
-          name: 'NodeAuth',
-          applicationCategory: 'SecurityApplication',
-          operatingSystem: 'iOS, Android, Chrome, Edge, Firefox, Web',
-          inLanguage: htmlLang,
-          description,
-          url: canonicalUrl,
-          downloadUrl: SITE_LINKS.iosAppStore,
-          image: ogImageUrl,
-          screenshot: ogImageUrl,
-          softwareHelp: {
-            '@type': 'WebSite',
-            url: getWikiUrl(lang),
-          },
-          sameAs: officialSameAs,
-          offers: [
-            {
-              '@type': 'Offer',
-              name: lang === 'cn' ? '免费本地版 (Mobile App)' : 'Free Local Mobile App',
-              price: '0',
-              priceCurrency: 'USD',
-              url: canonicalUrl,
-            },
-            {
-              '@type': 'Offer',
-              name: t('price.tier.monthly.name'),
-              price: '1.99',
-              priceCurrency: 'USD',
-              url: SITE_LINKS.licenseMonthly,
-            },
-            {
-              '@type': 'Offer',
-              name: t('price.tier.annual.name'),
-              price: '5.99',
-              priceCurrency: 'USD',
-              url: SITE_LINKS.licenseAnnual,
-            },
-            {
-              '@type': 'Offer',
-              name: t('price.tier.lifetime.name'),
-              price: '9.99',
-              priceCurrency: 'USD',
-              url: SITE_LINKS.licenseLifetime,
-            },
-          ],
-          publisher: {
-            '@type': 'Organization',
-            '@id': 'https://nextmatrix.app/#organization',
-            name: 'NextMatrix LLC',
-            url: 'https://nextmatrix.app/',
-          },
-        },
-        {
-          '@type': 'FAQPage',
-          '@id': `${canonicalUrl}#faq`,
-          inLanguage: htmlLang,
-          mainEntity: faqItems,
-        },
-      ],
-    }
-  : null;
+      '@graph': buildBaseEntityNodes({ siteUrl, lang, ogImageUrl }),
+    };
 ---
 
 <!doctype html>
@@ -197,11 +114,9 @@ const structuredData = isHome
     <meta property="twitter:description" content={description} />
     <meta property="twitter:image" content={ogImageUrl} />
 
-    {structuredData && (
-      <script type="application/ld+json" set:html={JSON.stringify(structuredData).replace(/</g, '\\u003c')} />
-    )}
+    <script type="application/ld+json" set:html={serializeJsonLd(structuredData)} />
     {jsonLd.map((schema) => (
-      <script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} />
+      <script type="application/ld+json" set:html={serializeJsonLd(schema)} />
     ))}
   </head>
   <body>

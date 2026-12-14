@@ -1,4 +1,5 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { ENTITY_IDS } from './jsonld';
 
 export type SeoSection = 'alternatives' | 'compare' | 'use-cases' | 'guides' | 'blog';
 export type SeoEntry = CollectionEntry<'seo'>;
@@ -123,17 +124,22 @@ export function buildArticleJsonLd(entry: SeoEntry, siteUrl: string) {
       inLanguage: isCn ? 'zh-CN' : 'en',
       author: {
         '@type': 'Organization',
+        '@id': ENTITY_IDS.organization,
         name: 'NextMatrix LLC',
         url: 'https://nextmatrix.app/',
       },
       publisher: {
         '@type': 'Organization',
-        '@id': 'https://nextmatrix.app/#organization',
+        '@id': ENTITY_IDS.organization,
         name: 'NextMatrix LLC',
         url: 'https://nextmatrix.app/',
       },
+      isPartOf: {
+        '@id': ENTITY_IDS.website(siteUrl, lang),
+      },
       about: {
         '@type': 'SoftwareApplication',
+        '@id': ENTITY_IDS.software,
         name: 'NodeAuth',
         applicationCategory: 'SecurityApplication',
         operatingSystem: 'iOS, Android, Chrome, Edge, Firefox, Web',
