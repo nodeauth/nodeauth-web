@@ -20,6 +20,7 @@ export const SITE_LINKS = {
   wikiBase: 'https://wiki.nodeauth.io',
   companyBase: 'https://nextmatrix.app',
   telegramBot: 'https://t.me/NodeAuthBot',
+  partnerPortal: 'https://partner.nextmatrix.app',
 } as const;
 
 export function getWikiUrl(lang: string, subpath = ''): string {

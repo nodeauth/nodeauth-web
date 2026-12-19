@@ -111,6 +111,7 @@ const t = useTranslations(lang);
             <span>Crypto (USDT)</span>
         </div>
         <p class="help-text" set:html={t('price.help')}></p>
+        <p class="partner-text" set:html={t('price.partner')}></p>
     </div>
 </section>
 
@@ -347,6 +348,22 @@ const t = useTranslations(lang);
     margin-top: 1.2rem;
     font-size: 0.9rem;
     color: #71717a;
+}
+.partner-text {
+    margin-top: 0.65rem;
+    font-size: 0.88rem;
+    color: var(--text-secondary, #71717a);
+    opacity: 0.88;
+}
+.partner-text :global(a) {
+    color: var(--accent, #6366f1);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    font-weight: 500;
+    transition: opacity 0.2s ease;
+}
+.partner-text :global(a:hover) {
+    opacity: 0.8;
 }
 
 @media (max-width: 1180px) {

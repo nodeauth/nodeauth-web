@@ -47,6 +47,12 @@ const wikiUrl = getWikiUrl(lang);
                 <span class="col-title">{t('footer.col_company')}</span>
                 <ul class="col-links">
                     <li><a href={aboutPath} class="link-item">{t('footer.comp_about')}</a></li>
+                    <li>
+                        <a href={SITE_LINKS.partnerPortal} target="_blank" rel="noopener noreferrer" class="link-item">
+                            <span>{t('footer.comp_partner')}</span>
+                            <svg class="arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
+                        </a>
+                    </li>
                     <li><a href={contactPath} class="link-item">{t('footer.comp_contact')}</a></li>
                     <li><a href={brandPath} class="link-item">{t('footer.comp_brand')}</a></li>
                     <li><a href={termsPath} class="link-item">{t('footer.comp_terms')}</a></li>

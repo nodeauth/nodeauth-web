@@ -103,6 +103,7 @@ export const ui = {
     'price.common.f3': '浏览器插件一键自动填充 + 智能匹配官方高清图标',
     'price.common.f4': '支持接入自建私有节点，数据自主掌控；主设备可管理替换已绑定设备',
     'price.help': '部署或授权疑问？欢迎查阅 <a href="https://wiki.nodeauth.io/cn/guide/license" target="_blank" rel="noopener noreferrer">授权说明文档</a> 或向 <a href="https://t.me/NodeAuthBot" target="_blank" rel="noopener noreferrer">@NodeAuthBot</a> 提问',
+    'price.partner': '推荐 NodeAuth 获得佣金，欢迎加入 <a href="https://partner.nextmatrix.app" target="_blank" rel="noopener noreferrer">合伙人计划</a>',
 
     'faq.subtitle': 'FAQ',
     'faq.title': '常见问题与解答。',
@@ -123,6 +124,7 @@ export const ui = {
     'footer.back_to_top': '返回顶部 ↑',
     'footer.col_company': 'THE COMPANY',
     'footer.comp_about': '关于我们',
+    'footer.comp_partner': '合伙人计划',
     'footer.comp_contact': '联系我们',
     'footer.comp_brand': '品牌资产',
     'footer.comp_terms': '服务条款',
@@ -233,6 +235,7 @@ export const ui = {
     'price.common.f3': 'One-click browser extension autofill + official HD service logos',
     'price.common.f4': 'Connect your self-hosted BYOS server; owner device can swap bound devices',
     'price.help': 'Questions about licensing or setup? Read the <a href="https://wiki.nodeauth.io/guide/license" target="_blank" rel="noopener noreferrer">License Guide</a> or ask <a href="https://t.me/NodeAuthBot" target="_blank" rel="noopener noreferrer">@NodeAuthBot</a>',
+    'price.partner': 'Recommend NodeAuth and earn commission. Join our <a href="https://partner.nextmatrix.app" target="_blank" rel="noopener noreferrer">Partner Program</a>',
 
     'faq.subtitle': 'FAQ',
     'faq.title': 'Frequently Asked Questions',
@@ -253,6 +256,7 @@ export const ui = {
     'footer.back_to_top': 'Back to top ↑',
     'footer.col_company': 'THE COMPANY',
     'footer.comp_about': 'About Us',
+    'footer.comp_partner': 'Partner Program',
     'footer.comp_contact': 'Contact Us',
     'footer.comp_brand': 'Brand Resources',
     'footer.comp_terms': 'Terms of Service',
